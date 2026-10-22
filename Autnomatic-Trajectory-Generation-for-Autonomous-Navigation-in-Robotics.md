@@ -1,0 +1,1 @@
+This Wiki will cover the research on autonomous navigation. It will start from basic techiniques for autonmous navigation and perception for robotics such as depth and object recognition. Then it will cover the latest research on trajectory and waypoint generation and talk about current events in Full-Self Driving.
