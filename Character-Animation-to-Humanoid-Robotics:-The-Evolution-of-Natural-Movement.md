@@ -1,0 +1,1 @@
+This Wiki will cover the research of character animation to humanoid tracking. It is about how reinforcement learning is applied to character animation because humanoid tracking was too difficult. The world is now using character animation techniques to humanoids now, which will be talked about with a focus on the evolution of the techniques.
