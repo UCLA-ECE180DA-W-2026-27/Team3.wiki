@@ -30,23 +30,20 @@ A major advancement has been the Bird's-Eye-View (BEV) representation. This take
 
 Planning requires knowing the location of objects in relation to the robot, and BEV representations are helpful to get an understanding of the environment and objects' positions relative to the robot.
 
-## 3. Localisation and Mapping
+## 3. Localization and Mapping
 
 In addition to identifying obstacles the robot must also know where it is. Simultaneous Localization and Mapping (SLAM) lets a robot estimate its pose and construct a map of an unfamiliar environment.
 
 Visual SLAM looks at a sequence of frames to identify and track features in the scene. This can allow the robot to identify different features in the environment. The changes between frames can help estimate the camera's movement, i.e., the robot itself.
 
-Examples of this include the ORB-SLAM3 which can be used with monocular, stereo and RGB-D cameras. Optional inertial data can also be included. This allows the robot to navigate without having a full map.
+ORB-SLAM3 is a classic algorithm released in 2020 that can be used with monocular, stereo, and RGB-D cameras. Optional inertial data from an IMU can also be included as an input to the algorithm. This allows the robot to map out the environment that it is in and use it as the input for navigation tasks.
 
-Within known environments visual markers such as AprilTags can be used.
 
-Having accurate localisation and mapping is important as errors in the location of the robot can cause the navigation path to become unsafe.
+## 4. Tesla and its Vision-Based Approach
 
-## 4. Andrej Karpathy and Tesla
+There are largely two types of sensors being used for autonomous driving, each used by the two familiar companies, Waymo and Tesla. Waymo uses LiDAR (Light Detection and Ranging), which measures distances by firing laser pulses at a target and using the reflection time to measure the distance to an object. Tesla, on the other hand, uses vision. Tesla CEO Elon Musk is an advocate for vision-based navigation, reasoning that humans see with biological vision and neural networks, not lasers shooting out of their eyes. Tesla's Full Self-Driving feature has undergone rapid development, all starting from an AI star joining the company to lead the project.
 
-An influential example of computer vision being used for autonomous navigation can be found in Tesla's Autopilot.
-
-Andrej Karpathy joined Tesla in 2017 as the Director of AI and Autopilot Vision until 2022. His main aim was to develop neural networks to understand complex environments using cameras.
+Andrej Karpathy joined Tesla in 2017 as the Director of AI and Autopilot Vision until 2022. His main aim was to develop neural networks to understand complex environments using cameras and to make driving decisions.
 
 During the Tesla AI Day in 2021 he showed a system that uses eight cameras around the vehicle.
 
