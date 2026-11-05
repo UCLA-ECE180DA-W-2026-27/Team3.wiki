@@ -1,4 +1,4 @@
-# Introduction
+## # 1. Introduction
 
 Automated and autonomous systems have become a prominent area of technological innovation in recent years. From warehouse inventory robots that navigate around shelves and workers to autonomous spacecraft that use sensors to dock, these systems can reduce human workload, increase efficiency, and potentially improve safety by reducing human error. Beyond their technological advances, autonomous systems also have far-reaching effects on society. Legislation surrounding autonomous vehicles and the regulation of humanoid robots are just two examples of the societal questions these technologies raise.
 
@@ -8,7 +8,7 @@ The second difference centers on robotic perception, or how robots use sensor da
 
 
 
-# Context: LiDAR, radar, and sonar
+## # 2. Context: LiDAR, radar, and sonar
 
 LiDAR, radar, and active sonar allow autonomous systems to detect and track objects in their surroundings. Each of the three technologies emits waves of energy and analyzes the returning echoes to detect objects and estimate their distances. Radar commonly uses microwaves, sonar uses sound waves, and LiDAR uses laser light, typically near infrared. LiDAR and radar signals both travel at approximately 300 million meters per second in air while sound travels at around 343 meters per second. Their echoes therefore return much faster than sound waves, although overall measurement speed also relies on sensor design and processing. 
 
@@ -27,7 +27,7 @@ Every point in the upper half of the slit has a corresponding lower point that i
 Since slit width (aperture size) is held constant, a smaller wavelength means a smaller θ, narrowing the central bright region. Overall, this shows how LiDAR’s shorter wavelengths result in narrower beams in radar for a constant aperture size, supporting finer angular resolution. 
 
 
-# How LiDAR works
+## # 3. How LiDAR works
 
 Pulsed time-of-flight LiDAR measures distance by emitting pulses of laser light (near-infrared), and detecting their reflections from surrounding surfaces. The LiDAR receiver collects the returning light and directs it onto a photodetector, which converts the photons into an electrical signal. Timing electronics and processing then determine the delay between emission and detection, commonly referred to as the light’s time-of-flight. Using the speed of light in air (c = 3 x 10^8 meters per second), the distance to the reflected surface is calculated as d = cΔt/2. In this equation, Δt represents the pulse’s round trip travel time. We divide by 2 to convert the total distance traveled into the one-way distance between the sensor and object.
 
@@ -35,10 +35,10 @@ Scanning LiDAR then repeats this process in different directions to calculate th
 
 Different LiDAR systems scan the field of view in different ways. Mechanical spinning mechanisms typically use bulky rotating mirrors to sweep the beams. Other designs lack moving parts and are steered by micro-mirrors or electronically, resulting in their preference by the automotive industry. These approaches represent tradeoffs in field of view, cost, size, etc. 
 
-# How camera-based perception works
+## # 4. How camera-based perception works
 
 
-# Citations	
+## # 5. Citations	
 https://www.ibm.com/think/topics/lidar
 
 https://shadow.merl.com/publications/docs/TR2023-089.pdf
