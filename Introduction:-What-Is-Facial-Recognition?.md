@@ -1,4 +1,0 @@
-Facial recognition is a software system that can detect and recognize a person’s face from an image or video. It is a fast way to provide software verification based on a person’s face. Today, facial recognition is ubiquitously used around the world. Millions of iPhones in the world require face recognition when powered on to allow its owner to log in. In high-security buildings like airports, national borders, and government buildings, facial recognition is used to make identity verification as fast as possible while maintaining a high level of accuracy. Given the widespread use of facial recognition in the modern world, it’s important to understand how the technology works so we can use it effectively in our projects.
-
-
-<img width="678" height="452" alt="images" src="https://github.com/user-attachments/assets/2d3f9bc0-f9cd-4ccd-932d-031b02f4798b" />
