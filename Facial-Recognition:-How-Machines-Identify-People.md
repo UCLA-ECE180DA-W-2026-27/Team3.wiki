@@ -1,6 +1,7 @@
 ## Introduction: What Is Facial Recognition?
 
 Facial recognition is a software system that can detect and recognize a person’s face from an image or video. It is a fast way to provide software verification based on a person’s face. Today, facial recognition is ubiquitously used around the world. Millions of iPhones in the world require face recognition when powered on to allow its owner to log in. In high-security buildings like airports, national borders, and government buildings, facial recognition is used to make identity verification as fast as possible while maintaining a high level of accuracy. Given the widespread use of facial recognition in the modern world, it’s important to understand how the technology works so we can use it effectively in our projects.
+
 <img width="678" height="452" alt="images" src="https://github.com/user-attachments/assets/56be86e1-c98d-44ca-9d21-95fcfaa71af2" />
 
 ## Stage 1: Image Acquisition
@@ -12,6 +13,7 @@ To recognize a face, the system must first have an image to look for the face. T
 Once the image is processed, the system must first locate the face in the image before it can identify who the person is. The goal is to output a bounding box (a tight rectangle that captures the edges of the object) around each detected face in the image. Each bounding box is represented by x and y coordinates (usually the top left corner) and the width and height of the box, measured in pixels. With the bounding box method, multiple faces can be detected within one image.
 
 	Modern face detection systems often use convolutional neural network (CNN) detectors. These detectors use a large training set of images to learn visual patterns that make up a face. Then with the input image, the CNN convolves multiple layers across the image to identify basic patterns such as edges and textures, then more meaningful structures from these such as facial features.
+
 <img width="450" height="295" alt="images-1" src="https://github.com/user-attachments/assets/64a658ac-f8c2-446b-ab71-e3cffad35012" />
 
 ## Stage 3: Face Alignment
@@ -24,6 +26,7 @@ Once the image is processed, the system must first locate the face in the image 
 ## Stage 4: Feature Extraction
 
 Now given the normalized face, the software processes the face to extract numerical features. This is usually done through a deep learning model, which takes the normalized face as input and outputs a face embedding: a vector of numbers that represent the face through data such as the distances between facial landmarks, or the characteristics of the features themselves. The underlying idea is that images of the same person should produce very similar face embeddings.
+
 <img width="700" height="367" alt="1_WztM6W9NJYGeJI2FFtMA1g" src="https://github.com/user-attachments/assets/39792725-a128-4061-948c-63913398c057" />
 
 ## Stage 5: Face Identification
