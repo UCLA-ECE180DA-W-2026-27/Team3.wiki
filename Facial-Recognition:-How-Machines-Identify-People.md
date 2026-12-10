@@ -37,6 +37,7 @@ These improvements are important in practical applications. For example, an airp
 Ethical considerations: Detection errors can affect who is subsequently subjected to identification. For example, a detector that consistently fails to locate faces under certain lighting conditions may make the entire recognition system less reliable for some individuals. Engineers should evaluate detection performance across different environments, camera qualities, and demographic groups rather than assuming that one benchmark represents all real-world conditions.
 
 <img width="450" height="295" alt="images-1" src="https://github.com/user-attachments/assets/64a658ac-f8c2-446b-ab71-e3cffad35012" />
+
 _The detector identifies faces within an image and generates bounding boxes around them. It can also output confidence scores and facial landmarks, which help determine whether a detected region contains a face and provide reference points for the alignment stage._
 
 ## Stage 3: Face Alignment
@@ -72,6 +73,7 @@ Once the embedding is generated, it can be stored as a numerical representation 
 
 Ethical considerations: Face embeddings should still be treated as sensitive biometric information. Although an embedding is not a conventional photograph, it contains information that can be used to distinguish and identify an individual. Collecting and storing these representations therefore creates privacy and security risks. Systems should limit access to embeddings, protect them through appropriate security measures, and establish policies for how long they are retained.
 <img width="700" height="367" alt="1_WztM6W9NJYGeJI2FFtMA1g" src="https://github.com/user-attachments/assets/39792725-a128-4061-948c-63913398c057" />
+
 _The aligned facial image is passed through a deep neural network, which converts the visual information into a numerical face embedding. The embedding represents learned facial characteristics and allows the system to compare faces mathematically rather than comparing entire images._
 
 ## Stage 5: Face Identification
@@ -103,6 +105,7 @@ The main difference is that cosine similarity focuses on the angle between vecto
 In practice, many modern recognition systems normalize embeddings before comparing them. Normalization scales a vector so that its length, or magnitude, equals 1. This makes cosine similarity and Euclidean distance closely related: for two normalized vectors, minimizing Euclidean distance is equivalent to maximizing cosine similarity. The appropriate metric therefore depends on how the recognition model was trained and how its outputs are calibrated.
 
 <img width="511" height="128" alt="cosine-similarity-formula-equivalent" src="https://github.com/user-attachments/assets/0c8d3af2-a35b-46a9-beb5-2440deb397a8" />
+
 _The newly generated embedding is compared against previously stored embeddings in the recognition database. A similarity score or distance is calculated, and the system uses a predetermined threshold to decide whether the two representations belong to the same person._
 
 ### Matching Thresholds and Recognition Decisions
