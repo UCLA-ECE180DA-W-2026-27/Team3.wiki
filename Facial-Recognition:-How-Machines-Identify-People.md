@@ -20,7 +20,7 @@ Depth sensors provide another source of information by measuring the distance be
 
 Regardless of the sensor used, image quality is important. Resolution refers to the number of pixels in an image, typically expressed as width × height. Higher resolution can preserve more facial detail, but it does not automatically guarantee better recognition. The actual number of pixels covering the face matters more than the overall resolution of the image. A high-resolution image containing a very small face may still provide insufficient information for accurate recognition. Lighting, camera angle, motion blur, and facial obstructions such as masks or sunglasses can also affect the quality of the captured image.
 
-Ethical considerations: Image acquisition is the first point at which privacy concerns arise. Cameras in public spaces can collect facial information from individuals who may not know they are being recorded. Engineers should consider whether collecting facial information is necessary for the application, whether individuals have been informed, and whether less invasive alternatives could accomplish the same purpose.
+**Ethical considerations**: Image acquisition is the first point at which privacy concerns arise. Cameras in public spaces can collect facial information from individuals who may not know they are being recorded. Engineers should consider whether collecting facial information is necessary for the application, whether individuals have been informed, and whether less invasive alternatives could accomplish the same purpose.
 
 ## Stage 2: Face Detection
 
@@ -34,7 +34,7 @@ Different detector architectures have been developed to improve detection accura
 
 These improvements are important in practical applications. For example, an airport security camera may need to detect multiple faces in a crowded environment, including faces that occupy only a small portion of the image. A detector that performs well only on large, clearly visible faces would be less useful in this situation.
 
-Ethical considerations: Detection errors can affect who is subsequently subjected to identification. For example, a detector that consistently fails to locate faces under certain lighting conditions may make the entire recognition system less reliable for some individuals. Engineers should evaluate detection performance across different environments, camera qualities, and demographic groups rather than assuming that one benchmark represents all real-world conditions.
+**Ethical considerations**: Detection errors can affect who is subsequently subjected to identification. For example, a detector that consistently fails to locate faces under certain lighting conditions may make the entire recognition system less reliable for some individuals. Engineers should evaluate detection performance across different environments, camera qualities, and demographic groups rather than assuming that one benchmark represents all real-world conditions.
 
 <img width="450" height="295" alt="images-1" src="https://github.com/user-attachments/assets/64a658ac-f8c2-446b-ab71-e3cffad35012" />
 
@@ -54,7 +54,7 @@ More complex alignment methods can use affine transformations or three-dimension
 
 Alignment is important because it reduces differences caused by the image-capture process rather than the person's identity. However, it cannot completely eliminate problems caused by extreme angles, facial obstructions, or poor image quality.
 
-Ethical considerations: Alignment can also introduce performance differences if facial landmarks are detected less accurately for certain individuals. If the system cannot consistently locate facial features across different populations, the resulting recognition performance may also differ. This makes it important to test the entire pipeline rather than evaluating only the final recognition model.
+**Ethical considerations**: Alignment can also introduce performance differences if facial landmarks are detected less accurately for certain individuals. If the system cannot consistently locate facial features across different populations, the resulting recognition performance may also differ. This makes it important to test the entire pipeline rather than evaluating only the final recognition model.
 
 
 ## Stage 4: Feature Extraction
@@ -71,7 +71,7 @@ Another influential method is ArcFace, introduced at CVPR 2019. ArcFace improves
 
 Once the embedding is generated, it can be stored as a numerical representation of the person's face. This is particularly useful because storing and comparing numerical vectors is generally more computationally efficient than repeatedly processing and comparing entire images.
 
-Ethical considerations: Face embeddings should still be treated as sensitive biometric information. Although an embedding is not a conventional photograph, it contains information that can be used to distinguish and identify an individual. Collecting and storing these representations therefore creates privacy and security risks. Systems should limit access to embeddings, protect them through appropriate security measures, and establish policies for how long they are retained.
+**Ethical considerations**: Face embeddings should still be treated as sensitive biometric information. Although an embedding is not a conventional photograph, it contains information that can be used to distinguish and identify an individual. Collecting and storing these representations therefore creates privacy and security risks. Systems should limit access to embeddings, protect them through appropriate security measures, and establish policies for how long they are retained.
 <img width="700" height="367" alt="1_WztM6W9NJYGeJI2FFtMA1g" src="https://github.com/user-attachments/assets/39792725-a128-4061-948c-63913398c057" />
 
 _The aligned facial image is passed through a deep neural network, which converts the visual information into a numerical face embedding. The embedding represents learned facial characteristics and allows the system to compare faces mathematically rather than comparing entire images._
