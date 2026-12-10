@@ -5,6 +5,7 @@ Facial recognition is a technology that uses computer vision and machine learnin
 Understanding how facial recognition works is important not only for engineers developing these systems, but also for individuals concerned about the ethical implications of the technology. For example, an inaccurate recognition system could incorrectly identify an innocent person, while a system that collects facial data without consent could compromise individual privacy. Furthermore, different technical approaches to facial recognition can have different implications for accuracy, accessibility, and privacy. This article examines the five main stages of a facial recognition system, explaining the technologies involved and the advantages and limitations of each. By understanding these processes, we can better evaluate when facial recognition is appropriate and what safeguards should accompany its use.
 
 <img width="678" height="452" alt="images" src="https://github.com/user-attachments/assets/56be86e1-c98d-44ca-9d21-95fcfaa71af2" />
+
 _The image acquisition stage collects facial information using visual sensors such as RGB cameras, infrared cameras, or depth sensors. Different sensors provide different types of information, which can affect recognition performance under varying lighting and environmental conditions._
 
 ## Stage 1: Image Acquisition
