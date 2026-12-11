@@ -1,5 +1,5 @@
 ## 1. Introduction
-![alt](https://www.google.com/imgres?q=cyclist%20at%20junction&imgurl=https%3A%2F%2Fthumbs.dreamstime.com%2Fb%2Fcyclist-stops-pushes-pedestrian-signal-button-intersection-back-view-bicyclists-use-ped-road-sign-flat-vector-341677028.jpg&imgrefurl=https%3A%2F%2Fwww.dreamstime.com%2Fillustration%2Fjunction-cyclist.html&docid=eSNWTsEXPIbT_M&tbnid=9R6Aa4iwoKRcYM&vet=12ahUKEwjzmsOi-suYAxUYfzIDHTN8LjAQnPAOegUIngEQAA..i&w=800&h=589&hcb=2&itg=1&ved=2ahUKEwjzmsOi-suYAxUYfzIDHTN8LjAQnPAOegUIngEQAA)
+![alt](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBurPVALisUpYw1NdvXwSsWt755Jio_mk4EoEmZ-3SRvoZl1TRGYZ5FO0&s=10)
 
 Autonomous navigation refers to a robot being able to move around and reach a destination within an environment, avoiding any obstacles. This is a key challenge within robotics, with applications including warehouse robots, delivery systems, and autonomous vehicles.
 
