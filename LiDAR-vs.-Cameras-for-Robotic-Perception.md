@@ -71,7 +71,7 @@ $$
 
 where f is focal length in pixels, B is the baseline, and d is the disparity. One tradeoff of this two camera method is that matching can be difficult on blank walls, repeated textures, or surfaces only seen by one camera. Furthermore, for a fixed disparity error, uncertainty in depth increases with distance. This is because distant objects produce smaller disparities, meaning the same pixel-matching error causes a larger error in their estimated depth [7].
 
-<img width="800" height="543" alt="832cf8_a22ffbebd38646ad93f28f9ef4880423~mv2" src="https://github.com/user-attachments/assets/a6a02360-8751-4829-9b65-56fc8b48c4ce" />
+<img width="800" alt="832cf8_a22ffbebd38646ad93f28f9ef4880423~mv2" src="https://github.com/user-attachments/assets/a6a02360-8751-4829-9b65-56fc8b48c4ce" />
 
 **Figure 4.** When measuring stereo disparity, closer objects have a larger horizontal displacement between the two camera images than farther objects. Source: Vision & Learning Center [13].
 
