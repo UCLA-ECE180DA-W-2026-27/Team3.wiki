@@ -34,7 +34,7 @@ Since slit width (aperture size) is held constant, a smaller wavelength means a 
 
 ## 3. How LiDAR works
 
-Pulsed time-of-flight LiDAR measures distance by emitting pulses of laser light (near-infrared), and detecting their reflections from surrounding surfaces. The LiDAR receiver collects the returning light and directs it onto a photodetector, which converts the photons into an electrical signal. Timing electronics and processing then determine the delay between emission and detection, commonly referred to as the light’s time-of-flight. Using the speed of light in air (c = 3 x 10^8 meters per second), the distance to the reflected surface is calculated as 
+Pulsed time-of-flight (ToF) LiDAR measures distance by emitting pulses of laser light (near-infrared), and detecting their reflections from surrounding surfaces. The LiDAR receiver collects the returning light and directs it onto a photodetector, which converts the photons into an electrical signal. Timing electronics and processing then determine the delay between emission and detection, commonly referred to as the light’s ToF. Using the speed of light in air (c = 3 x 10^8 meters per second), the distance to the reflected surface is calculated as 
 
 $$
 d = cΔt/2
@@ -44,7 +44,7 @@ In this equation, Δt represents the pulse’s round trip travel time. We divide
 
 <img width="800" alt="lidar-glossary-1600x900" src="https://github.com/user-attachments/assets/dd92e2ef-3872-4bfc-8fd3-bb5c3a454d1f" />
 
-**Figure 2.** Pulsed time-of-flight LiDAR calculates distance using the delay between an emitted laser pulse and its reflected light. Source: Keysight [5].
+**Figure 2.** Pulsed ToF LiDAR calculates distance using the delay between an emitted laser pulse and its reflected light. Source: Keysight [5].
 
 Scanning LiDAR then repeats this process in different directions to calculate the distance to many points, often hundreds of thousands to millions of points per second. Combining each distance with the corresponding beam direction produces spatial coordinates. A 2D LiDAR samples points within a plane while 3D LiDAR includes points in both horizontal and vertical directions. LiDAR then uses these points to form a point cloud to represent the sampled surfaces in the surrounding scene. Many LiDAR systems also output the intensity to describe the strength of the reflected signal. It’s important to note that the point cloud primarily describes the surrounding geometry. In order to identify a cluster as a person, vehicle, or building, the point cloud must be processed further by geometric methods or machine learning models. 
 
