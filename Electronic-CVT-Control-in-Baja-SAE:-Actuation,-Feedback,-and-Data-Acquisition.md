@@ -1,118 +1,126 @@
+# On Controls Tuning and ECVTs in Baja SAE
 
-# CVTs in Baja SAE: Why We Use Them and Why We Control Them Electronically
+On our ECE 180 rover we drive the TT motors by changing motor duty, and the feedback we get is wheel speed. On a Baja electronic continuously variable transmission (ECVT), we use a motor to move a pulley, and what we care about is whether the engine recovers. With the TT motor we can follow the command all the way from the Pi to the tire, which makes it a good place to start.
 
-In Baja, we have to make the most of the engine we have. The same car needs to accelerate, climb hills, pull a sled, and run through an endurance course. Those jobs put very different demands on the drivetrain. A transmission lets us change how the engine's power reaches the wheels, and a CVT is a practical way to do that without adding a conventional shifting gearbox.
+## Closing the loop on the rover
 
-## 1. Why a transmission is essential
+[![TT gearmotor with two motor leads, a yellow gearbox and a white output shaft](https://cdn-shop.adafruit.com/970x728/3777-00.jpg)](https://www.adafruit.com/product/3777)
 
-The basic problem is that the engine and wheels need to run at different speeds. An engine has a minimum speed below which it stalls (turns off), and its power output changes with RPM. The wheels need to go from stopped to full speed.
+For a wheel-speed controller we use a Raspberry Pi, one channel of an L298N bridge per TT motor and a slotted optical encoder. Connect the motor to the bridge outputs, give the bridge a motor supply and tie its ground to Pi ground. With the enable jumper on, hold one direction input low and pulse the other. A 30% pulse-width modulation (PWM) duty means on for 30% of the period, although what speed we get at that setting depends on the load. We feed the encoder pulses back to a 3.3 V-compatible Pi input, then try just one wheel with the car raised and check which channel counts. C and D on ours go with encoders 4 and 3, respectively. [1]
 
-Reduction connects those requirements:
+The wheel diameter is 5.08 cm and we get 20 ticks per revolution, about 0.8 cm of travel per tick. At the default 12 cm/s target we should see an edge every 67 ms. We calculate speed from the time between edges and check how old the last edge is. The code runs every 20 ms, so seeing no new edge for one update is just what we'd expect at that speed. [1]
 
-- **More reduction:** lower wheel speed, higher wheel torque. This helps with initial launch, climbing up hills, and pulling.
-- **Less reduction:** higher wheel speed for the same engine RPM. This lets the car carry speed once it's moving.
+At a given duty we can get quite different speeds in the air and on the floor. The little gearbox gives us torque at the cost of speed, but the motor still needs current to make that torque. If the battery sags when four motors try to start, all four can receive the commanded duty and still be slow to get moving. A robot arm holding a load out at full reach can run out of holding torque the same way. At its current limit, the motor has already supplied the torque available for the joint. [1], [2]
 
-For example, an ideal 3:1 reduction gives three times the torque at one-third the speed, trading speed for torque. No transmission is 100% efficient, losses reduce the power that reaches the output.
+The part we find difficult about tuning our Baja car is getting the same conditions twice. It's similar to the robot car project, and really any controls system tuning, but it's especially bad on the dirt track. The throttle cable and pedal vibrate all the time, and driver behavior varies too, especially with off-roading. Send the same person back out with the same instructions and what are the odds they hit that rut the same way with their foot in exactly the same spot? Now say we changed a spring between those two runs and the second run felt better. How much did we actually learn about the spring?
 
-One fixed ratio only works well over a limited range. In theory, there is only one peak power RPM and any given ratio is best only for one specific speed. How close to "perfect" you want to be is up to the designer. Changing ratios lets us keep the engine near peak power as the car speeds up or the load changes. A method to disengage the drive at a stop so the engine can keep running is also necessary. A mechanical CVT's engagement mechanism can handle that clutching function. [1, 3]
+## Why does the car need to shift at all?
 
-<img width="700" height="394" alt="image_2026-11-05_101456682" src="https://github.com/user-attachments/assets/a42a23b8-353c-49b5-acbd-666711acadac" />
+On a bike, the sprocket and chain ratios connect our legs to the wheel. Starting uphill in the gear we rode down in takes considerable effort just to turn the pedal. Shifting down lets our legs turn faster while the wheel pushes harder against the ground. A Baja drivetrain makes the same trade.
 
-## 2. Why a CVT makes sense for Baja
+Internal combustion engines rely on the momentum from one combustion cycle to get to the next one, and if the engine speed drops too low the engine will stall. Our belt CVT can release the belt at idle. Once the car is moving, an ideal 3:1 reduction gives us three times the torque at one-third the speed. That takes care of getting up the hill, while changing out of that ratio is what lets us go fast once we're over it. [3], [4]
 
-A belt CVT has a primary pulley connected to the engine and a secondary connected to the gearbox. Each pulley has two conical faces called sheaves. Moving a sheave changes the radius where the belt rides.
+The crux is that engines produce their maximum power over a limited range of speeds. Look at the restricted Kohler CH440. It makes 18.5 ft-lb at 2,400 revolutions per minute (RPM) but only 16.6 at 3,000. It seems backwards to aim for 3,000 until we consider that at the same vehicle speed we can use 25% more reduction with the engine turning that much faster. Then 16.6 × 1.25 is 20.75 on the same basis as the 18.5. We get more push at the tires. [5]
 
-At launch, the belt sits low on the primary and high on the secondary, giving more reduction. As we shift out, the primary belt radius increases and the secondary radius decreases. This lets vehicle speed increase while engine RPM stays relatively constant. [1]
+How close to peak power we want to be is up to the designer. According to that same sheet we're talking 9.5 hp at 3,000 RPM and 9.3 at 3,600. A few hundred RPM on that part of the curve costs relatively little power. Driving into a ditch and having to wait for the engine to pick up again is where the shift timing starts to matter. [5]
 
-Compared with the alternatives:
+## Selecting the available ratios
 
-| Transmission | What it provides | Costs |
-| --- | --- | --- |
-| Manual | Efficient gear drive and direct ratio selection | Clutch operation, shifting hardware, and driver workload. Not humanly possible given the sudden shock loads a Baja car might see. |
-| Conventional automatic | Automatic gear selection | Torque converter, clutch packs, and hydraulic controls. Overkill complexity and weight, and not robust enough to survive off roading. |
-| Belt CVT | Continuous automatic ratio changes with simple hardware | Belt losses, heat, wear, and tuning |
+Our continuously variable transmission (CVT) runs a belt around a primary pulley on the engine and a secondary pulley on the gearbox. Each pulley splits down the middle into two cone-shaped faces called sheaves. Move one face toward the other and the belt has to go farther out to fit between them. The pulley itself stays the same diameter the whole time. Table 1 follows one shift. [3]
 
-Note: A CVT is also an automatic transmission. 
+| During a run | Primary belt radius | Secondary belt radius | What the driver gets |
+| --- | --- | --- | --- |
+| Launch | Small | Large | Lots of reduction to get the car moving |
+| Shifting through the power band | Increasing | Decreasing | The car picks up speed with the engine sitting at about the same RPM |
+| Full shift | Largest usable | Smallest usable | Out of pulley travel, so road speed and engine RPM rise together |
 
-For Baja, simplicity and serviceability matter. A belt CVT avoids a separate gear-selection mechanism, shifts without driver input, and uses a replaceable belt. Companies like CVTech and Gaged provide established starting points that allow teams to just plug and play. [1, 2] Keeping the pulleys aligned, the belt cool, and the clamping force appropriate is what makes that setup reliable.
+*Table 1. From launch to full shift, based on CVTech's explanation of belt travel [3].*
 
-<img width="577" height="378" alt="image_2026-11-05_101553530" src="https://github.com/user-attachments/assets/0eac40b0-6388-4e2f-8dec-5f1427f1f606" />
+Say we want to do 5 m/s with a tire radius of 0.25 m. That's 191 RPM at the wheel. Put an 8:1 fixed gearbox in front of it and now we're looking for 1,528 RPM at the secondary. Our CVT needs to divide 3,000 by 1,528, or about 1.96:1. At 10 m/s it's 0.98:1. Both fit inside the 3.90:1 to 0.90:1 range Gaged lists for one GX9 setup. This is why teams buy from places like CVTech or Gaged. If we want more reduction for pulling and we also want to keep that top speed, custom pulley geometry lets us choose both ends. [3], [6]
 
-## 3. The efficiency tradeoff
+Why use a CVT when a manual is more efficient? At 10 kW in, 95% through gears versus 85% through a belt is an entire kilowatt more at the output. The 95% is an EPA modeling assumption and we're using 85% as a belt comparison point. What we get on the car depends on belt bending, clamping and slip at that particular load. With a manual someone still has to pick a gear in the middle of a turn. With a conventional automatic we're trying to fit clutch packs, a torque converter and hydraulics in a single-seater. A mechanical CVT shifts by itself and we can carry a spare belt. [3], [7], [8]
 
-A belt CVT transmits torque through friction between the belt and sheaves. Belt deformation and sliding consume power and generate heat, even when the belt isn't visibly slipping. A geared transmission avoids those belt-specific losses. [11]
+## Mechanical and electronic backshifting
 
-Using **95% for a geared transmission and 85% for a belt CVT** as a round-number comparison, 10 kW going in becomes 9.5 kW versus 8.5 kW coming out. The EPA uses 95% as a manual-transmission modeling assumption; 85% is our example CVT operating point. Actual efficiency changes with operating conditions. [10]
+Take that ditch again. As the car loads up, the helix (a spiral ramp) and spring on the secondary squeeze its sheaves together. As engine RPM falls, the primary flyweights quit pushing so hard on their ramps and the primary spring can open the pulley. The belt goes back down the primary. We're backshifting, which gives us the extra reduction we need as the car slows. The question is how soon it happens. [4]
 
-## 4. Why mechanical tuning takes time
+Primary spring stiffness and preload, flyweight mass and distribution, ramp shape, secondary spring and helix angle all affect that timing. Move some mass farther from a flyweight's pivot and it's a different tune even though the part weighs exactly what it did before. Swapping the primary spring means taking the clutch apart and putting it back together. And if that spring gets us the backshift we wanted, we still have to check launch because it's the very same spring the weights fight to grab the belt from a stop. Anderson's UCLA paper works through the force balance for that adjustment. [4], [9]
 
-A mechanical CVT controls itself through a balance of forces. The primary responds to engine speed through flyweights, while the secondary responds to transmitted torque through its spring and helix. [3]
+On UCLA's M25 design a motor turns a ball screw that moves a fork, which pivots on a bearing and pushes the movable primary sheave. We keep the belt and the mechanical secondary. On that same dip in RPM, the controller can command the fork to open the primary. To see what happens if it starts backshifting sooner we can change the setting and run it again. Figure 1 shows the feedback path. Cal Poly San Luis Obispo split the work between two senior projects. Their mechanical report covers building the ECVT, and their controls report covers the controller they got running on the bench. [10], [12], [14], [15]
 
-<img width="700" height="394" alt="image_2026-11-05_101652369" src="https://github.com/user-attachments/assets/0d7ad105-4156-4c59-97ca-456f8bce7730" />
+```text
+RPM target → controller → motor and ball screw → fork → movable sheave
+                ↑                                           |
+                └────── engine RPM as the ratio changes ────┘
+```
 
-The main tuning parameters are:
+*Figure 1. Engine-speed loop, simplified from UCLA's controls repository and actuator designs [10], [11], [12].*
 
-- **Primary spring stiffness and preload:** affect engagement and resistance to shifting.
-- **Flyweight mass and mass distribution:** determine the force and leverage available as RPM increases.
-- **Ramp profile:** determines how that force changes through the shift.
-- **Secondary spring and helix:** affect belt clamping and backshifting under load.
+[![2022 UCLA Baja car with the actuator above the primary pulley and the drive belt running to the secondary](https://ahadidi.github.io/assets/images/MountedActuatorFinal.jpg)](https://ahadidi.github.io/actuator.html)
 
-All of these factors interact and have cross-coupling; fixing engagement can change the shift response somewhere else. Spring and ramp changes require taking the clutch apart. [12] Every hardware change then needs another test.
+Trying a different target takes a software change. How quickly the sheave follows still depends on the force available at the fork. Rufer calculated 477 N just to hold full shift on level ground in one UCLA setup and 927 N on a 15-degree incline. Hadidi's later UCLA actuator shifted 2.8 times as fast as the commercial actuator it replaced. [11], [13]
 
-UCLA's CVT modeling work addresses this directly: understand the force balance so tuning becomes more systematic. [3]
+[![UCLA Baja actuator on a stand with its motor to the left and ball screw extending to the right](https://ahadidi.github.io/assets/images/AssembledActuator.jpg)](https://ahadidi.github.io/actuator.html)
 
-## 5. What our electronic actuation changes
+## Event tuning
 
-At UCLA, we use a motor-driven ball screw to move the primary's movable sheave. Motor rotation produces linear movement, and position feedback lets the controller track the actuator. [4, 5]
+For sled pull we're interested in wheel torque as the sled digs in. At some point the tires just spin, so a useful torque target needs traction as well as a torque sensor or an estimate from engine torque and ratio. Acceleration is where we'd go after peak power. For endurance we also care if the motor is chasing every bump and how hot the belt gets over the run.
 
-<img width="700" height="394" alt="image_2026-11-05_101831281" src="https://github.com/user-attachments/assets/70aec821-65c6-4d4c-9df3-46f9d25687c3" />
+## Tuning the loaded wheel
 
+On the rover we can try those changes in response one wheel at a time. Once we find a base duty that gets the wheel near the speed we want, we add a proportional correction for the difference between target and actual speed. At 12 cm/s requested and 10 measured, our proportional gain of 0.65 with speed in m/s adds 0.013 to the duty. Try a small speed step with integral gain at zero. Increase proportional gain for a faster response, back it off if the wheel keeps overshooting, then add integral gain for error that persists. Limit that accumulation whenever the output is already at its limit and the error would push it further. That's the rolling proportional-integral (PI) loop. [1]
 
-This moves much of the tuning into software. We can change the target RPM, controller gains, shift-speed limits, and operating maps without swapping springs or flyweights, and procedures that normally take 30+ minutes become as simple as uploading new PID constants. [7],[8]
+Starting takes a separate boost, but once the wheels got rolling on two forward and two reverse floor runs, the averages were 11.5–12.1 cm/s at a 12 cm/s target. That tells us how the wheels performed once rolling, but it took a separate check to find the supply sag during later startup problems. [1], [2]
 
-## 6. Different behavior for different events
+## Future work on backshift testing
 
-Electronic control lets us develop strategies around the event that otherwise would not be possible with a mechanical transmission, as it is strictly forbidden to mechanically alter the car after it has passed technical inspection. Thus, having a transmission whose behavior can be controlled via software provides a whole new level of controlled customizability. 
+Back on the dirt track, we'd log throttle at the engine along with primary and secondary RPM, the command we sent, and what the motor encoder saw. Putting those on one clock would show whether the throttle closed first or the engine bogged at wide-open throttle. The M25 notes mention play in the fork and missed Hall sensor pulses due to spacing. Miss one pulse and, for that interval, an RPM calculation based on the time between edges reads half what it should. The same trap exists on the wheel encoders on our class rover. [12]
 
-- **Acceleration:** hold the engine near peak power.
-- **Sled pull:** maintain useful wheel torque as resistance increases, while avoiding bogging and excessive wheelspin.
-- **Endurance:** balance response, belt temperature, and recovery after obstacles.
+For system identification we'd take the driver out of one test entirely. Put a brake on the secondary, use UCLA's coast-down and incline measurements to pick a realistic load, command a small position change, then see how long the measured shaft ratio takes to follow. That's a delay we can put in a model and measure again with a hot belt. To compare two tunes we'd give them the same step in load and time how long each takes to recover to within 5% of the target RPM. [16]
 
-A torque-targeting strategy needs measured or estimated torque, plus an understanding of the available traction. Software gives us control over the response within the hardware's ratio and force limits.
-
-## 7. Better testing and system identification
-
-System identification means applying a known input and measuring the response. Electronic actuation makes that much easier: we can command an actuator movement, record what happens, and repeat it under different loads.
-
-Useful DAQ channels include actuator position, velocity, and current; both shaft RPMs; input and output torque; and temperature. Together, these provide the operating ratio, response delay, and efficiency.
-
-UCLA's secondary-load experiments demonstrate why measured resistance belongs in the tuning model. [9] With repeatable actuator commands, we go further: identify the system, compare control settings, and use data analysis to justify why one tune works better using the graphs of engine RPM over time. 
+We'd start the rover's follow-up test with the same wheel-speed step on the stand and on the floor. Seeing supply voltage and duty next to encoder speed would tell us whether the controller was slow to react or the motor was already getting all the power available. [1], [2]
 
 ## References
 
-1. CVTech-IBC. [Our range of products: How it works](https://cvtech-ibc.com/home/our-products/our-range-of-products/).
+1. ECE 180 Team 3. *Rover motor and sensor bench tests*. November 2026. Wheel calibration and PI controller in `bench/wiring.py` and `bench/driving.py`. Suspended-start sweep and four floor passes in `suspended-start-power-6fbc8489.json` and `floor-12cm-dma.jsonl`.
 
-2. Gaged Engineering. [GX9 CVT System](https://www.gagedengineering.com/gx9-systems/).
+2. L. Law. *ECE 180DA Individual Reports*, Weeks 7 and 9. UCLA, Fall 2026. Project performance summary and post-handoff troubleshooting notes.
 
-3. Anderson, Brendon. [Analysis and Tuning of a Flyweight-Actuated Continuously Variable Transmission](https://brendon-anderson.github.io/files/projects/cvt_tuning.pdf). Bruin Racing, Baja SAE at UCLA, February 4, 2017. See also *Steady-State Analysis and Computational Tuning of a Flyweight-Actuated Continuously Variable Transmission*, June 22, 2017, supplied team report `CVT_Report_V3.pdf`.
+3. CVTech-IBC. [Our range of products: How it works](https://cvtech-ibc.com/home/our-products/our-range-of-products/).
 
-4. Bruin Racing Baja. [ECVT-Control: Model 19 and Model 20 documentation](https://github.com/Bruin-Racing-Baja/ECVT-Control#model-20).
+4. Anderson, Brendon. [Analysis and Tuning of a Flyweight-Actuated Continuously Variable Transmission](https://brendon-anderson.github.io/files/projects/cvt_tuning.pdf). Bruin Racing, Baja SAE at UCLA, February 4, 2017. See also *Steady-State Analysis and Computational Tuning of a Flyweight-Actuated Continuously Variable Transmission*, June 22, 2017, supplied team report `CVT_Report_V3.pdf`.
 
-5. Hadidi, Alex. [Custom Linear Actuator - Bruin Racing Baja SAE](https://ahadidi.github.io/actuator.html).
+5. Kohler. *Baja SAE Engine Performance*. Corrected torque and power data for the restricted CH440, supplied engine performance sheet.
 
-6. Rufer, Simon. *Mathematical Determination of Actuating Forces*. July 15, 2017. UCLA team report, supplied in the UCLA CVT BIBLE archive as `ECVT_actuatingForceNumericalAnalysis_V1.pdf`.
+6. Gaged Engineering. [GX9 CVT System](https://www.gagedengineering.com/gx9-systems/).
 
-7. Hardy, Alec William; Bernick, Jessalyn Leora Ann; Capdevila, Nicholas Esteban; and Perry, Tristan Charles. [Electronic CVT - Controls](https://digitalcommons.calpoly.edu/mesp/500/). California Polytechnic State University, San Luis Obispo, July 2019.
+7. Nam, Edward K., and Giannelli, Robert. [Fuel Consumption Modeling of Conventional and Advanced Technology Vehicles in the Physical Emission Rate Estimator (PERE)](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1001D6I.TXT). U.S. EPA, draft technical report EPA420-P-05-001, February 2005, “Transmissions: Efficiency.”
 
-8. Connel, Tyler Lee; Antes, Will Daniel; Balboni, Matt Stephen; Colard, Benjamin James; and Finburgh, Julian Edward. [Baja SAE eCVT Mechanical Design](https://digitalcommons.calpoly.edu/mesp/501/). California Polytechnic State University, San Luis Obispo, August 2019.
+8. Chen, T. F., and Sung, C. K. [Design considerations for improving transmission efficiency of the rubber V-belt CVT](https://www.inderscience.com/info/e_inarticle.php?artid=5195). *International Journal of Vehicle Design*, 24(4), 320-333, 2000. DOI: 10.1504/IJVD.2000.005195.
 
-9. Kim, SeJun; Rufer, Simon; and Lim, He Kai. *Experimental Determination of Resistive Torque Load on CVT Secondary Pulley*. Brendon Anderson, student research advisor. Bruin Racing, Baja SAE, UCLA, April 6, 2017. Supplied UCLA CVT BIBLE team report.
+9. Dalton Industries. [DUV PRX-21 clutch kit installation and tuning guide](https://daltonindustries.com/images/catalog/DUV%20PRX21%20new%20includes%20others%281%29.pdf).
 
-10. Nam, Edward K., and Giannelli, Robert. [Fuel Consumption Modeling of Conventional and Advanced Technology Vehicles in the Physical Emission Rate Estimator (PERE)](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1001D6I.TXT). U.S. EPA, draft technical report EPA420-P-05-001, February 2005, “Transmissions: Efficiency.”
+10. Bruin Racing Baja. [ECVT-Control: Model 19 and Model 20 documentation](https://github.com/Bruin-Racing-Baja/ECVT-Control#model-20).
 
-11. Chen, T. F., and Sung, C. K. [Design considerations for improving transmission efficiency of the rubber V-belt CVT](https://www.inderscience.com/info/e_inarticle.php?artid=5195). *International Journal of Vehicle Design*, 24(4), 320-333, 2000. DOI: 10.1504/IJVD.2000.005195.
+11. Hadidi, Alex. [Custom Linear Actuator - Bruin Racing Baja SAE](https://ahadidi.github.io/actuator.html).
 
-12. Dalton Industries. [DUV PRX-21 clutch kit installation and tuning guide](https://daltonindustries.com/images/catalog/DUV%20PRX21%20new%20includes%20others%281%29.pdf).
+12. UCLA Baja. *Summer KT: ECVT Basics*. M25 actuator layout and lessons learned, team technical slides, slides 8–16.
 
-*AI acknowledgement: assisted with research and outlining.*
+13. Rufer, Simon. *Mathematical Determination of Actuating Forces*. July 15, 2017. UCLA team report, supplied in the UCLA CVT BIBLE archive as `ECVT_actuatingForceNumericalAnalysis_V1.pdf`.
+
+14. Hardy, Alec William; Bernick, Jessalyn Leora Ann; Capdevila, Nicholas Esteban; and Perry, Tristan Charles. [Electronic CVT - Controls](https://digitalcommons.calpoly.edu/mesp/500/). California Polytechnic State University, San Luis Obispo, July 2019.
+
+15. Connel, Tyler Lee; Antes, Will Daniel; Balboni, Matt Stephen; Colard, Benjamin James; and Finburgh, Julian Edward. [Baja SAE eCVT Mechanical Design](https://digitalcommons.calpoly.edu/mesp/501/). California Polytechnic State University, San Luis Obispo, August 2019.
+
+16. Kim, SeJun; Rufer, Simon; and Lim, He Kai. *Experimental Determination of Resistive Torque Load on CVT Secondary Pulley*. Brendon Anderson, student research advisor. Bruin Racing, Baja SAE, UCLA, April 6, 2017. Supplied UCLA CVT BIBLE team report.
+
+## Photographs
+
+- The yellow TT gearmotor shows the two motor leads and the gearbox output shaft that takes the wheel. [Adafruit, TT Motor](https://www.adafruit.com/product/3777)
+- Both UCLA photos are from Alex Hadidi's actuator project. The installed view shows the belt beside the primary, while the stand exposes the coupling between the motor and ball screw. Hadidi dates the competition installation to 2022. [Alex Hadidi, Custom Linear Actuator](https://ahadidi.github.io/actuator.html)
+
+## Related course articles
+
+- Team 8 on the motor command. [Pulse-width modulation](https://github.com/UCLA-ECE180DA-W-2026-27/Team8/wiki/Pulse%E2%80%90Width-Modulation-%28PWM%29%3A-How-Microcontrollers-Control-LEDs-and-Motors)
+- Team 5 on cleaning up the feedback. [Sensor noise and filtering](https://github.com/UCLA-ECE180DA-W-2026-27/Team5/wiki/Why-Is-Sensor-Data-Noisy,-and-How-Can-We-Filter-It%3F)
 
